@@ -1,64 +1,31 @@
 const express = require("express");
 
 const app = express();
-app.get("/testpage", (req, res) => {
-  res.send("GET MESSAGE");
-});
-app.post("/testpage", (req, res) => {
-  res.send("POST MESSAGE");
-});
-app.put("/testpage", (req, res) => {
-  res.send("PUT MESSAGE");
-});
-app.patch("/testpage", (req, res) => {
-  res.send("PATCH MESSAGE");
-});
-app.delete("/testpage", (req, res) => {
-  res.send("DELETE MESSAGE");
-});
-app.use("/testpage", (req, res) => {
-  res.send("NORMAL MESSAGE");
-});
 
-// Example of getting DYNAMIC PARAMS
-// Colon means dynamic
-//localhost:7777/user/945/vikneshh/siva
-app.get("/user/:userId/:name/:referral", (req, res) => {
-  console.log(req.params);
-  res.send("hey hi");
-});
+// Auths
+const {adminAuth,userAuth}=require("./middlewares/auth")
 
-// Not only that you can also get the query params too
-// Example of getting QUERY PARAMS
-//localhost:7777/about?referral=red&name=krishna
-app.get("/about", (req, res) => {
-  console.log(req.query);
-  res.send("This is the about page");
-});
+//Admin Auth
 
-// Using Middlewares
+app.use("/admin",adminAuth)
 
-app.use(
-  "/user",
-  (req, res, next) => {
-    console.log("1st response");
-    // res.send('RESPONSE 1 ')
-    next();
-  },
-  (req, res,next) => {
-    console.log("2nd response");
-    // res.send("RESPONSE 2 ");
-    next()
-  },
-  [(req, res,next) => {
-    console.log("3rd response");
-    res.send("RESPONSE 3 ");
-    next()
-  },
-  (req, res,next) => {
-    console.log("4th response");
-    // res.send("RESPONSE 4 ");
-  }],
-);
+app.use("/admin/name",(req,res)=>{
+  res.send('Display adminname')
+})
+app.use("/admin/role",(req,res)=>{
+  res.send('Display adminrole')
+})
+
+// User Auth
+app.use("/user/login",(req,res)=>{ //Login page dont need auth
+  res.send('Users login page')
+}) 
+
+app.use("/user",userAuth)
+
+app.use("/user/name",(req,res)=>{
+  res.send('Display username')
+})
+
 
 app.listen(7777);
