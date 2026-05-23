@@ -36,11 +36,29 @@ app.get("/about", (req, res) => {
   res.send("This is the about page");
 });
 
-// app.use("/red",(req,res)=>{
-//     res.send("red")
-// })
-// app.use("/",(req,res)=>{
-//     res.send("show the homepage")
-// })
+// Using Middlewares
+
+app.use(
+  "/user",
+  (req, res, next) => {
+    console.log("1st response");
+    // res.send('RESPONSE 1 ')
+    next();
+  },
+  (req, res,next) => {
+    console.log("2nd response");
+    // res.send("RESPONSE 2 ");
+    next()
+  },
+  [(req, res,next) => {
+    console.log("3rd response");
+    res.send("RESPONSE 3 ");
+    next()
+  },
+  (req, res,next) => {
+    console.log("4th response");
+    // res.send("RESPONSE 4 ");
+  }],
+);
 
 app.listen(7777);
