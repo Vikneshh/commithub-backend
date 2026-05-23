@@ -1,0 +1,50 @@
+You can see the code in "Wildcard Error Handling" commit
+
+app.use("/getAdmin", (req, res) => {
+  throw new Error("There is an error");
+  res.send("Got Admin");
+});
+
+
+I had this code in me without error handling and all.
+The question i had is why am i seeing the text 'There is an error" on client if the error itself is not a http response.
+Because in express these four can only send data to client as we know
+      res.send()
+      res.json()
+      res.end()
+      res.status(...).send()
+
+But it turned out that Errors themselves are NOT HTTP responses.
+
+They are just JavaScript objects/events indicating something went wrong.
+
+Example:
+
+throw new Error("Database failed")
+
+This only creates and throws an error inside the server.
+
+Nothing has been sent to client yet.
+
+These actually send data to browser/Postman.
+
+What confuses people is:
+
+Frameworks like Express convert errors INTO responses.
+
+Flow:
+
+Error occurs
+   ↓
+Express catches it
+   ↓
+Express sends error response
+
+So the error itself is not the response.
+
+The framework uses the error to CREATE a response.
+
+
+So in short express has a built in error handler which catches this error and wrap this as a http response and send it to the client in bts.
+
+Always use try,catch to handle errors thats why we named this type of error handling as wildcard.Have this wildcard at the last of your code.
