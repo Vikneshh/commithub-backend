@@ -8,7 +8,7 @@ const User = require("./models/user");
 
 // Creating a new user with user schema model
 
-app.post("/signup", (req, res) => {
+app.post("/signup", async (req, res) => {
   const userobject = new User({
     firstName: "Vikneshh",
     lastName: "Nagarajan",
@@ -18,8 +18,13 @@ app.post("/signup", (req, res) => {
   // The important point here to note is if you try to give other keys which are not defined in the user model it wont get saved.
   // Also if you change the order here and expect the same no it wont gets saved like this .It gets saved like how you defined that in the schema model.
 
-  userobject.save();
-  res.send("User saved successfully to the database");
+  try{
+      await userobject.save();
+      res.send("User saved successfully to the database");
+  }
+  catch(err){
+    res.status(400).send('Unable to save the user to the database', err.message);
+  }
 });
 
 connectDb
