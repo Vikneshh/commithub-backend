@@ -1,8 +1,9 @@
-const express = require("express");
+require("dotenv").config();
 
+const express = require("express");
 const app = express();
 
-const { connectDb } = require("./config/database");
+const {connectDb} = require("./config/database");
 
 const User = require("./models/user");
 
@@ -10,16 +11,18 @@ const User = require("./models/user");
 
 app.post("/signup", async (req, res) => {
   const userobject = new User({
-    firstName: "Vikneshh",
-    lastName: "Nagarajan",
-    email: "vicky@gmail.com",
-    password: "ironfist",
+    firstName: "ab",
+    lastName: "2",
+    email: "3@gmail.com",
+    password: "4",
   });
   // The important point here to note is if you try to give other keys which are not defined in the user model it wont get saved.
   // Also if you change the order here and expect the same no it wont gets saved like this .It gets saved like how you defined that in the schema model.
 
   try{
-      await userobject.save();
+      const savedUser =await userobject.save();
+
+console.log(savedUser);
       res.send("User saved successfully to the database");
   }
   catch(err){
@@ -27,7 +30,8 @@ app.post("/signup", async (req, res) => {
   }
 });
 
-connectDb
+
+connectDb()
   .then(() => {
     console.log("Database Connected Successfully");
     app.listen(7777);
