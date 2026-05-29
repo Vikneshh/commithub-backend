@@ -10,15 +10,15 @@ const User = require("./models/user");
 app.use(express.json());
 
 
-// Feed API listing all the users.
+// Updating a user in Feed API
 app.get("/feed",async (req,res)=>{
   try{
-    const emailId=req.body.email
+    const emailId=req.body.id
     // Just add the email you wanna check in the postman request and thats it.
-    const users=await User.find({email:emailId})
-    if(users.length<1) res.send("No users found")
-    else res.send("Users Found")
-    console.log(users)
+    const users=await User.findByIdAndUpdate(emailId,{firstName:"ravi",lastName:"kumar"},{returnDocument:"after"})
+    if(users.length<1|| !users) res.send("No users found")
+    else res.send("Users Found");
+    console.log(users);
   }
   catch(err){
     res.status(400).send("Try again later")
