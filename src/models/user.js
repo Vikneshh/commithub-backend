@@ -1,5 +1,7 @@
 const mongoose = require("mongoose");
 
+const validator=require("validator");
+
 const userSchema = new mongoose.Schema({
   firstName: {
     type: String,
@@ -16,10 +18,20 @@ const userSchema = new mongoose.Schema({
     required:true,
     unique:true,
     trim:true,
-    lowercase:true
+    lowercase:true,
+    validate(value){
+     if(!validator.isEmail(value)){
+      throw new Error("Please enter a valid email address")
+     }
+    }
   },
   password: {
     type: String,
+    validate(value){
+     if(!validator.isStrongPassword(value)){
+      throw new Error("Please enter a Strong password")
+     }
+    }
   },
   age: {
     type: Number,
@@ -43,7 +55,12 @@ const userSchema = new mongoose.Schema({
   },
   photoUrl:{
     type:String,
-    default:"https://static01.nyt.com/images/2023/05/30/well/30WELL-ART-BRAIN/30WELL-ART-BRAIN-superJumbo.jpg?quality=75&auto=webp"
+    default:"https://static01.nyt.com/images/2023/05/30/well/30WELL-ART-BRAIN/30WELL-ART-BRAIN-superJumbo.jpg?quality=75&auto=webp",
+    validate(value){
+     if(!validator.isURL(value)){
+      throw new Error("Please enter a valid Photo URL")
+     }
+    }
   },
   skills:{
     type:[String],
