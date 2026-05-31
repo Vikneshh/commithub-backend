@@ -31,7 +31,8 @@ const userSchema = new mongoose.Schema({
      if(!validator.isStrongPassword(value)){
       throw new Error("Please enter a Strong password")
      }
-    }
+    },
+    required:true
   },
   age: {
     type: Number,
