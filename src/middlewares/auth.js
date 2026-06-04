@@ -1,26 +1,24 @@
-const adminAuth= (req,res,next)=>{
-  const token="grab20";
-  let adminAuthToken="grab20";
-  if(adminAuthToken!=token){
-    res.status(401).send("This is an unauthorized requests from your end.")
-  }
-  else{
+const jwt=require("jsonwebtoken")
+const User=require("../models/user")
+const userAuth=async (req,res,next)=>{
+   try {
+    const cookies = req.cookies;
+    // Extracting the tokens
+    const { token } = cookies;
+    if (!token) throw new Error("Invalid Tokens");
+    // Verfiying token
+    const decoded = jwt.verify(token, "MyNameIsVikneshh");
+    const { _id: id } = decoded;
+    // Finding the user by id
+    const user = await User.findById(id);
+    if (!user) throw new Error("User Not Found");
+    req.user=user
     next()
-  }
-}
-
-const userAuth= (req,res,next)=>{
-  const token="deliver20";
-  let userAuthToken="deliver20";
-  if(userAuthToken!=token){
-      res.status(401).send("This is an unauthorized requests from your end.")
-  }
-  else{
-    next()
+  } catch (err) {
+    res.status(400).send("Please try again later " + err.message);
   }
 }
 
 module.exports ={
-    adminAuth,
     userAuth
 }

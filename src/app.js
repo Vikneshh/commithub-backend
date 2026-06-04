@@ -17,6 +17,8 @@ app.use(cookieParser());
 
 // JsonWebToken to sign and verify cookies
 const jwt = require("jsonwebtoken");
+
+const { userAuth } = require("./middlewares/auth.js");
 // Create user
 app.post("/signup", async (req, res) => {
   try {
@@ -57,8 +59,14 @@ app.post("/login", async (req, res) => {
       // Checking the user password
       const isPass = await bcrypt.compare(password, user.password);
       if (isPass) {
-        const token = jwt.sign({ _id: user._id }, "MyNameIsVikneshh");
-        res.cookie("token", token);
+        const token = jwt.sign({ _id: user._id }, "MyNameIsVikneshh", {
+          expiresIn: "1D",
+          // Token expiration of a day
+        });
+        res.cookie("token", token, {
+          expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          // Have set the cookie expiration for 7 days
+        });
         res.send("Logged In Successfully");
       } else {
         res.send("Invalid Credentials");
@@ -70,22 +78,17 @@ app.post("/login", async (req, res) => {
 });
 
 // Profile API
-app.get("/profile", async (req, res) => {
+app.get("/profile", userAuth, async (req, res) => {
   try {
-    const cookies = req.cookies;
-    // Extracting the tokens
-    const { token } = cookies;
-    if (!token) throw new Error("Invalid Tokens");
-    // Verfiying token
-    const decoded = jwt.verify(token, "MyNameIsVikneshh");
-    const { _id: id } = decoded;
-    // Finding the user by id
-    const user = await User.findById(id);
-    if (!user) throw new Error("User Not Found");
-    res.send("The logged in user is " + user);
+    res.send(req.user);
   } catch (err) {
     res.status(400).send("Please try again later " + err.message);
   }
+});
+
+// Send Connection Request
+app.post("/sendConnectionRequest", userAuth, async (req, res) => {
+  res.send("Sent the Connection Request");
 });
 
 connectDb()
