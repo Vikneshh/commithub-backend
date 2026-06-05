@@ -57,12 +57,9 @@ app.post("/login", async (req, res) => {
       res.send("Invalid Credentials");
     } else {
       // Checking the user password
-      const isPass = await bcrypt.compare(password, user.password);
+      const isPass=await user.compareHashPassword(password);
       if (isPass) {
-        const token = jwt.sign({ _id: user._id }, "MyNameIsVikneshh", {
-          expiresIn: "1D",
-          // Token expiration of a day
-        });
+        const token = await user.createJWTToken();
         res.cookie("token", token, {
           expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
           // Have set the cookie expiration for 7 days
