@@ -22,6 +22,13 @@ const connectionRequest = new mongoose.Schema(
   { timestamps: true },
 );
 
+// Compound Indexing
+
+connectionRequest.index({
+  fromUserId: 1,
+  toUserId: 1,
+});
+
 connectionRequest.pre("save", async function () {
   const connectionRequest = this;
   if (connectionRequest.fromUserId.equals(connectionRequest.toUserId)) {
