@@ -1,6 +1,7 @@
 const express = require("express");
 const { userAuth } = require("../middlewares/auth");
 const ConnectionRequest = require("../models/connectionRequest");
+const User = require("../models/user");
 const userRouter = express.Router();
 
 // Received Request
@@ -44,6 +45,38 @@ userRouter.get("/user/connections", userAuth, async (req, res) => {
     });
 
     res.json(data);
+  } catch (err) {
+    res.status(400).send("Request Failed.Please try later. " + err.message);
+  }
+});
+
+// User Feed
+userRouter.get("/feed", userAuth, async (req, res) => {
+  try {
+    const loggedInUser = req.user;
+
+    const existingConnections = await ConnectionRequest.find({
+      $or: [{ fromUserId: loggedInUser._id }, { toUserId: loggedInUser._id }],
+    }).select("fromUserId toUserId");
+    // Selects only the specific things we mention here
+
+    // To get rid of duplicate Id
+    const notInFeed = new Set();
+
+    existingConnections.forEach((connection) => {
+      notInFeed.add(connection.fromUserId.toString()); //Converting to String because it is an ObjectId
+      notInFeed.add(connection.toUserId.toString());
+    });
+
+    const showUsersInFeed = await User.find({
+      // Excluding user itself and Array of ids extracted from connections
+      $and: [
+        { _id: { $ne: loggedInUser._id } },
+        { _id: { $nin: Array.from(notInFeed) } }, //Here, Array.from converts set to array
+      ],
+    });
+
+    res.json({ message: "Got the feed", data: showUsersInFeed });
   } catch (err) {
     res.status(400).send("Request Failed.Please try later. " + err.message);
   }
