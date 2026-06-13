@@ -1,7 +1,7 @@
-const jwt=require("jsonwebtoken")
-const User=require("../models/user")
-const userAuth=async (req,res,next)=>{
-   try {
+const jwt = require("jsonwebtoken");
+const User = require("../models/user");
+const userAuth = async (req, res, next) => {
+  try {
     const cookies = req.cookies;
     // Extracting the tokens
     const { token } = cookies;
@@ -12,13 +12,13 @@ const userAuth=async (req,res,next)=>{
     // Finding the user by id
     const user = await User.findById(id);
     if (!user) throw new Error("User Not Found");
-    req.user=user
-    next()
+    req.user = user;
+    next();
   } catch (err) {
     res.status(400).send("Please try again later " + err.message);
   }
-}
+};
 
-module.exports ={
-    userAuth
-}
+module.exports = {
+  userAuth,
+};

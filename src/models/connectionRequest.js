@@ -14,7 +14,7 @@ const connectionRequest = new mongoose.Schema(
       type: String,
       required: true,
       enum: {
-        values: ["interested", "ignored", "accepted", "rejected", "pending"],
+        values: ["interested", "ignored", "accepted", "rejected",],
         message: `{VALUE} is not allowed`,
       },
     },

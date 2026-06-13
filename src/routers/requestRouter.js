@@ -4,7 +4,7 @@ const { userAuth } = require("../middlewares/auth.js");
 const ConnectionRequest = require("../models/connectionRequest.js");
 const User = require("../models/user.js");
 
-// Send Connection Request
+// Send/Ignore Connection Request
 requestRouter.post(
   "/request/send/:status/:toUserId",
   userAuth,
@@ -45,4 +45,38 @@ requestRouter.post(
     }
   },
 );
+
+// Accept/Reject Connection Request
+requestRouter.post(
+  "/request/review/:status/:requestId",
+  userAuth,
+  async (req, res) => {
+    try {
+      const { status, requestId } = req.params;
+      const loggedInUser = req.user;
+      const allowedStatus = ["accepted", "rejected"];
+      if (!allowedStatus.includes(status)) {
+        throw new Error("This status is not allowed");
+      }
+      const connection = await ConnectionRequest.findOne({
+        _id: requestId,
+        toUserId: loggedInUser._id,
+        status: "interested",
+      });
+      if (!connection) {
+        throw new Error("Cant find the Connection");
+      }
+
+      connection.status = status;
+      await connection.save();
+      res.json({
+        message: `Connection Request ${status}`,
+        connection,
+      });
+    } catch (err) {
+      res.status(400).send("Request Failed.Please try later. " + err.message);
+    }
+  },
+);
+
 module.exports = requestRouter;
