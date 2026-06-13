@@ -4,11 +4,12 @@ const connectionRequest = new mongoose.Schema(
   {
     fromUserId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref:"User",
+      ref:"User", //Referencing to the User Collection
       required: true,
     },
     toUserId: {
       type: mongoose.Schema.Types.ObjectId,
+      ref:"User", //Referencing to the User Collection
       required: true,
     },
     status: {

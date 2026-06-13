@@ -3,6 +3,7 @@ const { userAuth } = require("../middlewares/auth");
 const ConnectionRequest = require("../models/connectionRequest");
 const userRouter = express.Router();
 
+// Received Request
 userRouter.get("/user/requests/received", userAuth, async (req, res) => {
   try {
     const loggedInUser = req.user;
@@ -12,6 +13,37 @@ userRouter.get("/user/requests/received", userAuth, async (req, res) => {
       status: "interested",
     }).populate("fromUserId", "firstName lastName photoUrl gender");
     res.json({ message: "Requests of yours", connection });
+  } catch (err) {
+    res.status(400).send("Request Failed.Please try later. " + err.message);
+  }
+});
+
+// User Connections
+userRouter.get("/user/connections", userAuth, async (req, res) => {
+  try {
+    const loggedInUser = req.user;
+
+    const connections = await ConnectionRequest.find({
+      $or: [
+        // If either of the user contains this loggedInUser id ,status as accepted then populate it
+        { fromUserId: loggedInUser._id, status: "accepted" },
+        { toUserId: loggedInUser._id, status: "accepted" },
+      ],
+    })
+      .populate("fromUserId", "firstName lastName photoUrl gender")
+      .populate("toUserId", "firstName lastName photoUrl gender");
+
+    //   We dont know the connection id of loggedInUser id is fromUser or toUser so we populate two of them here.
+
+    //   This below check is to only show the toUser if the loggedInUser is fromUser and vice versa,bcoz there is no pointing in showing the loggedInUser name here right.
+    const data = connections.map((row) => {
+      if (loggedInUser._id.toString() === row.fromUserId._id.toString()) {
+        return row.toUserId;
+      }
+      return row.fromUserId;
+    });
+
+    res.json(data);
   } catch (err) {
     res.status(400).send("Request Failed.Please try later. " + err.message);
   }
