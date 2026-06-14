@@ -55,6 +55,11 @@ userRouter.get("/feed", userAuth, async (req, res) => {
   try {
     const loggedInUser = req.user;
 
+    const page = parseInt(req.query.page) || 1;
+    const limit = Math.min(parseInt(req.query.limit) || 10, 50); //Set max to 50 or else if user request million records your DB will fail.
+
+    const skip = (page - 1) * limit; // Suppose page 5 means skip from 4*10 =40 and start from 41 and limit 10 stops at 50
+
     const existingConnections = await ConnectionRequest.find({
       $or: [{ fromUserId: loggedInUser._id }, { toUserId: loggedInUser._id }],
     }).select("fromUserId toUserId");
@@ -74,7 +79,10 @@ userRouter.get("/feed", userAuth, async (req, res) => {
         { _id: { $ne: loggedInUser._id } },
         { _id: { $nin: Array.from(notInFeed) } }, //Here, Array.from converts set to array
       ],
-    });
+    })
+      .select("firstName lastName photoUrl gender")
+      .skip(skip) //Chained skip and limit to fetch only required details
+      .limit(limit);
 
     res.json({ message: "Got the feed", data: showUsersInFeed });
   } catch (err) {
