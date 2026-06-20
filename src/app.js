@@ -1,9 +1,18 @@
-require("dotenv").config();
+// Did this two lines to overcome a error.Refer to "Login Page in React" chat in CHATGPT
+const dns = require("node:dns");
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
+require("dotenv").config();
 const express = require("express");
 const app = express();
 const { connectDb } = require("./config/database");
 app.use(express.json());
+
+// Installing CORS to bypass origin errors
+
+const cors = require("cors");
+// Whitelisting the origin address of FrontEnd
+app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 
 // Cookie Parser to parse the cookies
 const cookieParser = require("cookie-parser");

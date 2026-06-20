@@ -51,7 +51,7 @@ authRouter.post("/login", async (req, res) => {
           expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
           // Have set the cookie expiration for 7 days
         });
-        res.send("Logged In Successfully");
+        res.send(user);
       } else {
         res.send("Invalid Credentials");
       }
