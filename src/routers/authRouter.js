@@ -36,12 +36,12 @@ authRouter.post("/signup", async (req, res) => {
 // Login API
 authRouter.post("/login", async (req, res) => {
   try {
-    const { email: emailId, password } = req.body;
+    const { email, password } = req.body;
     // Finding the user
-    const user = await User.findOne({ email: emailId });
+    const user = await User.findOne({ email });
 
     if (!user) {
-      res.send("Invalid Credentials");
+      res.status(400).send("Invalid Credentials");
     } else {
       // Checking the user password
       const isPass = await user.compareHashPassword(password);
@@ -53,7 +53,7 @@ authRouter.post("/login", async (req, res) => {
         });
         res.send(user);
       } else {
-        res.send("Invalid Credentials");
+        res.status(400).send("Invalid Credentials");
       }
     }
   } catch (err) {
