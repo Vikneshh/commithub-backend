@@ -5,7 +5,9 @@ const userAuth = async (req, res, next) => {
     const cookies = req.cookies;
     // Extracting the tokens
     const { token } = cookies;
-    if (!token) throw new Error("Invalid Tokens");
+    if (!token) {
+      return res.status(401).send("Please Login")
+    }
     // Verfiying token
     const decoded = jwt.verify(token, "MyNameIsVikneshh");
     const { _id: id } = decoded;
