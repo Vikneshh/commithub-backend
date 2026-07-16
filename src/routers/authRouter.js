@@ -24,8 +24,14 @@ authRouter.post("/signup", async (req, res) => {
       password: hashedPassword,
       gender,
     });
-    const savedUser = await userobject.save();
-    res.send("User saved successfully to the database");
+    const data = await userobject.save();
+
+    const token = await data.createJWTToken();
+    res.cookie("token", token, {
+      expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    });
+    res.json({ message: "User saved successfully to the database", data });
+    res.send();
   } catch (err) {
     res
       .status(400)
