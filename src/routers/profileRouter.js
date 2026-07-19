@@ -25,7 +25,10 @@ profileRouter.patch("/profile/edit", userAuth, async (req, res) => {
     });
     // Without saving ther user it doesnt get updated in the database
     await loggedInUser.save();
-    res.send(`${loggedInUser.firstName} your profile edited successfully`);
+    res.json({
+      message: `${loggedInUser.firstName} your profile edited successfully`,
+      data: loggedInUser,
+    });
   } catch (err) {
     res.status(400).send("Something went wrong" + err.message);
   }

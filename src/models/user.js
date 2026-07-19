@@ -73,6 +73,11 @@ const userSchema = new mongoose.Schema(
       type: [String],
       set: (arr) => arr.map((s) => s.toLowerCase()),
     },
+    about: {
+      type: String,
+      maxLength: 250,
+      default: "",
+    },
   },
   { timestamps: true },
 );
@@ -89,11 +94,11 @@ userSchema.methods.createJWTToken = async function () {
   return token;
 };
 
-userSchema.methods.compareHashPassword=async function(passwordByUser){
-  const user=this
+userSchema.methods.compareHashPassword = async function (passwordByUser) {
+  const user = this;
   const isPass = await bcrypt.compare(passwordByUser, user.password);
-  return isPass
-}
+  return isPass;
+};
 const User = mongoose.model("User", userSchema);
 
 // The User is a model/collection so we capitalize the variable name to differentiate from the others.
