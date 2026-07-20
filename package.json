@@ -1,5 +1,5 @@
 {
-  "name": "devtinder-backend",
+  "name": "commithub-backend",
   "version": "1.0.0",
   "description": "Backend microservice of nodejs",
   "main": "index.js",
