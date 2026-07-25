@@ -5,6 +5,7 @@ const bcrypt = require("bcrypt");
 const User = require("../models/user");
 // JsonWebToken to sign and verify cookies
 const jwt = require("jsonwebtoken");
+const { sendWelcomeEmail } = require("../utils/sendEmail.js");
 
 // Sigup/Create user
 authRouter.post("/signup", async (req, res) => {
@@ -25,6 +26,11 @@ authRouter.post("/signup", async (req, res) => {
       gender,
     });
     const data = await userobject.save();
+
+    // Failed email delivery
+    sendWelcomeEmail(data).catch((e) =>
+      console.error("Welcome email failed:", e.message)
+    );
 
     const token = await data.createJWTToken();
     res.cookie("token", token, {
