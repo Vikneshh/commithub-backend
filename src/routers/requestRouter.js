@@ -3,6 +3,10 @@ const requestRouter = express.Router();
 const { userAuth } = require("../middlewares/auth.js");
 const ConnectionRequest = require("../models/connectionRequest.js");
 const User = require("../models/user.js");
+const {
+  sendConnectionRequestEmail,
+  sendRequestAcceptedEmail,
+} = require("../utils/sendEmail.js");
 
 // Send/Ignore Connection Request
 requestRouter.post(
@@ -37,6 +41,14 @@ requestRouter.post(
       });
 
       await request.save();
+
+      // email the recipient only for "interested" request
+      if (status === "interested") {
+        sendConnectionRequestEmail(toUser, req.user).catch((e) =>
+          console.error("Connection request email failed:", e.message)
+        );
+      }
+
       res.json({
         message: `${req.user.firstName} sent ${status} to ${toUser.firstName}`,
       });
@@ -69,6 +81,17 @@ requestRouter.post(
 
       connection.status = status;
       await connection.save();
+
+      // email the original sender when their request is accepted
+      if (status === "accepted") {
+        const fromUser = await User.findById(connection.fromUserId);
+        if (fromUser) {
+          sendRequestAcceptedEmail(fromUser, loggedInUser).catch((e) =>
+            console.error("Request accepted email failed:", e.message)
+          );
+        }
+      }
+
       res.json({
         message: `Connection Request ${status}`,
         connection,
