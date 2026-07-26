@@ -9,7 +9,7 @@ const userAuth = async (req, res, next) => {
       return res.status(401).send("Please Login")
     }
     // Verfiying token
-    const decoded = jwt.verify(token, "MyNameIsVikneshh");
+    const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
     const { _id: id } = decoded;
     // Finding the user by id
     const user = await User.findById(id);
