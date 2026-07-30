@@ -3,4 +3,4 @@ const membershipAmount={
     "silver":49900
 }
 
-exports.default={membershipAmount}
+module.exports={membershipAmount}
