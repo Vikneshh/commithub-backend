@@ -60,19 +60,42 @@ paymentRouter.post("/payment/webhook", async (req, res) => {
     // Update payment status in DB
     const paymentDetails = req.body.payload.payment.entity;
     const payment = await Payment.findOne({ orderId: paymentDetails.order_id });
+
+    if (!payment) {
+      // Unknown order, nothing to update. Return 200 so razorpay stops retrying.
+      return res.status(200).json({ msg: "Payment not found for this order" });
+    }
+
     payment.status = paymentDetails.status;
     await payment.save();
 
-    // Update the user as premium
-    const user = await User.findOne({ _id: payment.userId });
-    user.isPremium = true;
-    user.membershipType = payment.notes.membershipType;
-    await user.save();
+    // Only a captured payment makes the user premium. payment.failed and payment.authorized hit this same endpoint.
+    if (req.body.event === "payment.captured") {
+      const user = await User.findOne({ _id: payment.userId });
+
+      if (!user) {
+        return res.status(200).json({ msg: "User not found for this payment" });
+      }
+
+      user.isPremium = true;
+      user.membershipType = payment.notes.membershipType;
+      await user.save();
+    }
 
     // Return success message to the polling or else the razorpay will keep polling your API non stop.
     return res.status(200).json({ msg: "Webhook received successfully" });
   } catch (err) {
     return res.status(500).json({ msg: err.message });
+  }
+});
+
+paymentRouter.get("/payment/verify", userAuth, async (req, res) => {
+  const user = req.user;
+
+  if (user.isPremium) {
+    return res.json({ isPremium: true, membershipType: user.membershipType });
+  } else {
+    return res.json({ isPremium: false, membershipType: null });
   }
 });
 
