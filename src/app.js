@@ -18,22 +18,28 @@ app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 const cookieParser = require("cookie-parser");
 app.use(cookieParser());
 
+const http = require("http"); //socket
+
 const authRouter = require("./routers/authRouter");
 const profileRouter = require("./routers/profileRouter");
 const requestRouter = require("./routers/requestRouter");
 const userRouter = require("./routers/userRouter");
 const paymentRouter = require("./routers/paymentRouter");
+const initializeSocket = require("./utils/socket"); //socket
 
 app.use("/", authRouter);
 app.use("/", profileRouter);
 app.use("/", requestRouter);
 app.use("/", userRouter);
-app.use("/",paymentRouter);
+app.use("/", paymentRouter);
+
+const server = http.createServer(app); //socket
+initializeSocket(server); //socket
 
 connectDb()
   .then(() => {
     console.log("Database Connected Successfully");
-    app.listen(7777);
+    server.listen(7777);  //changed from app to server for socket
   })
   .catch((err) => {
     console.log(err, "An error occured");
