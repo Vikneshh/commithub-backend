@@ -59,6 +59,13 @@ const userSchema = new mongoose.Schema(
 
       enum: ["male", "female", "other"],
     },
+    isPremium: {
+      type: Boolean,
+      default: false,
+    },
+    membershipType: {
+      type: String,
+    },
     photoUrl: {
       type: String,
       default:
@@ -87,7 +94,7 @@ const userSchema = new mongoose.Schema(
 // Always use these methods as a normal function never us this as arrow function becuase this keyword doesnt work as expected in arrow function.
 userSchema.methods.createJWTToken = async function () {
   const user = this;
-  const token = await jwt.sign({ _id: user._id },process.env.JWT_SECRET_KEY, {
+  const token = await jwt.sign({ _id: user._id }, process.env.JWT_SECRET_KEY, {
     expiresIn: "1D",
     // Token expiration of a day
   });
