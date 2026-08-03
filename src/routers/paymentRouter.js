@@ -11,6 +11,12 @@ const {
 
 paymentRouter.post("/payment/create", userAuth, async (req, res) => {
   try {
+    // Prevent premium users from creating another order
+    if (req.user.isPremium) {
+      return res.status(400).json({
+        msg: "You already have an active membership.",
+      });
+    }
     const { membershipType } = req.body;
     const { firstName, lastName, email } = req.user;
     const order = await razorpayInstance.orders.create({
