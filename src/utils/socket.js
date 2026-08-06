@@ -1,5 +1,6 @@
 const socket = require("socket.io");
 const crypto = require("crypto");
+const { Chat } = require("../models/chat");
 
 const getSecretRoomId = (userId, toUserId) => {
   return crypto
@@ -21,10 +22,35 @@ function initializeSocket(server) {
       const privateRoom = getSecretRoomId(userId, toUserId);
       socket.join(privateRoom);
     });
-    socket.on("sendMessage", ({ firstName, userId, toUserId, text }) => {
-      // two params are from frontend
-      const privateRoom = getSecretRoomId(userId, toUserId);
-      io.to(privateRoom).emit("messageReceived", { firstName, text });
+    socket.on("sendMessage", async ({ firstName, userId, toUserId, text }) => {
+      try {
+        // two params are from frontend
+        const privateRoom = getSecretRoomId(userId, toUserId);
+
+        // Save  messages to DB
+        // if chat exists pull that and if not create one.
+
+        let chat = await Chat.findOne({
+          participants: { $all: [userId, toUserId] },
+        });
+
+        if (!chat) {
+          chat = new Chat({
+            participants: [userId, toUserId],
+            messages: [],
+          });
+        }
+
+        chat.messages.push({
+          senderId: userId,
+          text,
+        });
+
+        await chat.save();
+        io.to(privateRoom).emit("messageReceived", { firstName, text });
+      } catch (err) {
+        console.error(err);
+      }
     });
     socket.on("disconnect", () => {});
   });
