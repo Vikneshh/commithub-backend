@@ -2,6 +2,7 @@ const express = require("express");
 const profileRouter = express.Router();
 const { userAuth } = require("../middlewares/auth.js");
 const { validateProfileEdit } = require("../utils/validator.js");
+const User = require("../models/user.js");
 const bcrypt = require("bcrypt");
 
 // Profile API
@@ -15,7 +16,8 @@ profileRouter.get("/profile/view", userAuth, async (req, res) => {
 
 profileRouter.patch("/profile/edit", userAuth, async (req, res) => {
   try {
-    if (!validateProfileEdit) {
+    // this was missing the (req) so it only ever checked that the function exists
+    if (!validateProfileEdit(req)) {
       throw new Error("User not allowed to change this");
     }
 
@@ -36,7 +38,11 @@ profileRouter.patch("/profile/edit", userAuth, async (req, res) => {
 
 profileRouter.patch("/profile/passwordReset", userAuth, async (req, res) => {
   try {
-    const loggedInUser = req.user;
+    // req.user comes from the auth middleware which doesnt load the hash,
+    // so pull the user again and ask for the password this time
+    const loggedInUser = await User.findById(req.user._id).select("+password");
+    if (!loggedInUser) throw new Error("User Not Found");
+
     const isUserPassValid = await bcrypt.compare(
       req.body.password,
       loggedInUser.password,

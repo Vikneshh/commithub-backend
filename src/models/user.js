@@ -38,6 +38,9 @@ const userSchema = new mongoose.Schema(
         }
       },
       required: true,
+      // never comes back from a query unless we ask for it with select("+password"),
+      // that way the hash cant accidentally get sent to the browser
+      select: false,
     },
     age: {
       type: Number,

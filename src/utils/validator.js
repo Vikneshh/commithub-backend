@@ -10,7 +10,15 @@ const validateSignUpData = (req) => {
 };
 
 const validateProfileEdit = (req) => {
-  const allowedkeys = ["firstName", "lastName", "skills", "gender", "photoUrl"];
+  const allowedkeys = [
+    "firstName",
+    "lastName",
+    "skills",
+    "gender",
+    "photoUrl",
+    "about",
+    "age",
+  ];
 
   const isValidData = Object.keys(req.body).every((key) =>
     allowedkeys.includes(key),

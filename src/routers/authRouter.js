@@ -36,8 +36,11 @@ authRouter.post("/signup", async (req, res) => {
     res.cookie("token", token, {
       expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     });
-    res.json({ message: "User saved successfully to the database", data });
-    res.send();
+    // the hash is on the doc we just built, so strip it out of the reply
+    const safeUser = data.toObject();
+    delete safeUser.password;
+
+    res.json({ message: "User saved successfully to the database", data: safeUser });
   } catch (err) {
     res
       .status(400)
@@ -49,8 +52,8 @@ authRouter.post("/signup", async (req, res) => {
 authRouter.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
-    // Finding the user
-    const user = await User.findOne({ email });
+    // Finding the user. password is select:false now so ask for it explicitly
+    const user = await User.findOne({ email }).select("+password");
 
     if (!user) {
       res.status(400).send("Invalid Credentials");
@@ -63,7 +66,10 @@ authRouter.post("/login", async (req, res) => {
           expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
           // Have set the cookie expiration for 7 days
         });
-        res.send(user);
+        // we pulled the hash in on purpose above, so drop it before replying
+        const safeUser = user.toObject();
+        delete safeUser.password;
+        res.send(safeUser);
       } else {
         res.status(400).send("Invalid Credentials");
       }

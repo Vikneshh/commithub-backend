@@ -26,12 +26,14 @@ const requestRouter = require("./routers/requestRouter");
 const userRouter = require("./routers/userRouter");
 const paymentRouter = require("./routers/paymentRouter");
 const initializeSocket = require("./utils/socket"); //socket
+const { chatRouter } = require("./routers/chat");
 
 app.use("/", authRouter);
 app.use("/", profileRouter);
 app.use("/", requestRouter);
 app.use("/", userRouter);
 app.use("/", paymentRouter);
+app.use("/", chatRouter);
 
 const server = http.createServer(app); //socket
 initializeSocket(server); //socket
