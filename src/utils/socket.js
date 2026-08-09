@@ -28,6 +28,47 @@ const areConnected = async (userId, toUserId) => {
   return Boolean(connection);
 };
 
+// everyone they've matched with, either direction. the online status only goes out to
+// these people, no reason for a stranger to know when someone is around.
+const getConnectionIds = async (userId) => {
+  const requests = await ConnectionRequest.find({
+    status: "accepted",
+    $or: [{ fromUserId: userId }, { toUserId: userId }],
+  }).select("fromUserId toUserId");
+
+  return requests.map((request) =>
+    request.fromUserId.toString() === userId
+      ? request.toUserId.toString()
+      : request.fromUserId.toString(),
+  );
+};
+
+// userId -> every socket id they have open right now. a set and not just a count
+// because people leave the app open in two or three tabs, and closing one of them
+// shouldn't make them look offline to everyone else.
+const onlineUsers = new Map();
+
+const markOnline = (userId, socketId) => {
+  const sockets = onlineUsers.get(userId);
+  if (sockets) {
+    sockets.add(socketId);
+    return false;
+  }
+  onlineUsers.set(userId, new Set([socketId]));
+  return true; // nothing was open before this, so they've just come online
+};
+
+const markOffline = (userId, socketId) => {
+  const sockets = onlineUsers.get(userId);
+  if (!sockets) return false;
+
+  sockets.delete(socketId);
+  if (sockets.size) return false;
+
+  onlineUsers.delete(userId);
+  return true; // that was their last tab, now they're really gone
+};
+
 function initializeSocket(server) {
   const io = socket(server, {
     cors: {
@@ -59,6 +100,35 @@ function initializeSocket(server) {
   });
 
   io.on("connection", (socket) => {
+    // give everyone a room to themselves, that way we can send something to a person
+    // by id without caring how many sockets they happen to have open
+    socket.join(socket.userId);
+
+    const announcePresence = async () => {
+      try {
+        const justCameOnline = markOnline(socket.userId, socket.id);
+        const connectionIds = await getConnectionIds(socket.userId);
+
+        // catch this tab up on who's already here
+        socket.emit(
+          "onlineUsers",
+          connectionIds.filter((id) => onlineUsers.has(id)),
+        );
+
+        // only worth telling everyone else on the first tab, opening a second one
+        // would just fire the same event at them again
+        if (justCameOnline) {
+          connectionIds.forEach((id) => {
+            io.to(id).emit("userOnline", { userId: socket.userId });
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    announcePresence();
+
     // Handle Events
     socket.on("joinChat", async ({ toUserId }) => {
       try {
@@ -70,6 +140,14 @@ function initializeSocket(server) {
       } catch (err) {
         console.error(err);
       }
+    });
+
+    // the socket sticks around after you leave the chat page now, so we need to be told
+    // when to drop the room. without this you stay in every chat you've ever opened and
+    // messages from an old one show up in whichever chat you're looking at.
+    socket.on("leaveChat", ({ toUserId }) => {
+      if (!mongoose.isValidObjectId(toUserId)) return;
+      socket.leave(getSecretRoomId(socket.userId, toUserId));
     });
 
     socket.on("sendMessage", async ({ toUserId, text }) => {
@@ -123,7 +201,18 @@ function initializeSocket(server) {
         console.error(err);
       }
     });
-    socket.on("disconnect", () => {});
+    socket.on("disconnect", async () => {
+      try {
+        if (!markOffline(socket.userId, socket.id)) return;
+
+        const connectionIds = await getConnectionIds(socket.userId);
+        connectionIds.forEach((id) => {
+          io.to(id).emit("userOffline", { userId: socket.userId });
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    });
   });
 }
 
