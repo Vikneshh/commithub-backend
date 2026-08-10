@@ -13,11 +13,18 @@ const userAuth = async (req, res, next) => {
     const { _id: id } = decoded;
     // Finding the user by id
     const user = await User.findById(id);
-    if (!user) throw new Error("User Not Found");
+    if (!user) return res.status(401).send("Please Login");
     req.user = user;
     next();
   } catch (err) {
-    res.status(400).send("Please try again later " + err.message);
+    // 401 so the frontend interceptor sends them to /login
+    if (
+      err instanceof jwt.TokenExpiredError ||
+      err instanceof jwt.JsonWebTokenError
+    ) {
+      return res.status(401).send("Please Login");
+    }
+    res.status(500).send("Please try again later " + err.message);
   }
 };
 

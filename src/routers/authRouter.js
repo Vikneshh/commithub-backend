@@ -6,6 +6,7 @@ const User = require("../models/user");
 // JsonWebToken to sign and verify cookies
 const jwt = require("jsonwebtoken");
 const { sendWelcomeEmail } = require("../utils/sendEmail.js");
+const { TOKEN_LIFETIME_MS, authCookieOptions } = require("../utils/constants.js");
 
 // Sigup/Create user
 authRouter.post("/signup", async (req, res) => {
@@ -34,7 +35,8 @@ authRouter.post("/signup", async (req, res) => {
 
     const token = await data.createJWTToken();
     res.cookie("token", token, {
-      expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      ...authCookieOptions,
+      expires: new Date(Date.now() + TOKEN_LIFETIME_MS),
     });
     // the hash is on the doc we just built, so strip it out of the reply
     const safeUser = data.toObject();
@@ -63,8 +65,8 @@ authRouter.post("/login", async (req, res) => {
       if (isPass) {
         const token = await user.createJWTToken();
         res.cookie("token", token, {
-          expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-          // Have set the cookie expiration for 7 days
+          ...authCookieOptions,
+          expires: new Date(Date.now() + TOKEN_LIFETIME_MS),
         });
         // we pulled the hash in on purpose above, so drop it before replying
         const safeUser = user.toObject();
@@ -81,9 +83,8 @@ authRouter.post("/login", async (req, res) => {
 
 // Logout API
 authRouter.post("/logout", async (req, res) => {
-  res.cookie("token", null, {
-    expires: new Date(Date.now()),
-  });
+  // options must match the ones we set it with, else it wont clear
+  res.clearCookie("token", authCookieOptions);
   res.send("Logged Out Successfully");
 });
 
