@@ -44,9 +44,22 @@ authRouter.post("/signup", async (req, res) => {
 
     res.json({ message: "User saved successfully to the database", data: safeUser });
   } catch (err) {
-    res
-      .status(400)
-      .send("Unable to save the user to the database " + err.message);
+    // our own checks from validateSignUpData, already worded for the user
+    if (err.expose) {
+      return res.status(400).json({ message: err.message });
+    }
+    // unique index on email, so they've signed up before
+    if (err.code === 11000) {
+      return res
+        .status(409)
+        .json({ message: "An account with this email already exists. Try logging in." });
+    }
+    // anything else (mongoose validation, db hiccup...) stays in the logs, the user
+    // just gets something generic
+    console.error("Signup failed:", err);
+    res.status(400).json({
+      message: "We couldn't create your account. Please check your details and try again.",
+    });
   }
 });
 
