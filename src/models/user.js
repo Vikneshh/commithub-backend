@@ -71,10 +71,17 @@ const userSchema = new mongoose.Schema(
     },
     photoUrl: {
       type: String,
-      default:
-        "https://static01.nyt.com/images/2023/05/30/well/30WELL-ART-BRAIN/30WELL-ART-BRAIN-superJumbo.jpg?quality=75&auto=webp",
+      // placeholder that matches their gender until they add a real photo. the svgs
+      // live in the frontend's public/default-avatars folder
+      default: function () {
+        const gender = ["male", "female"].includes(this.gender) ? this.gender : "other";
+        return `/default-avatars/${gender}.svg`;
+      },
       validate(value) {
-        if (!validator.isURL(value)) {
+        // a path on our own site is fine too, the seeded faces are served from the
+        // frontend's public folder and the browser resolves it against whatever host it's on
+        const isSitePath = /^\/[\w\-./]+$/.test(value);
+        if (!isSitePath && !validator.isURL(value)) {
           throw new Error("Please enter a valid Photo URL");
         }
       },
