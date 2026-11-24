@@ -2,3 +2,5 @@ node_modules
 .env
 .claude
 text.txt
+backups
+scripts/face-raw
